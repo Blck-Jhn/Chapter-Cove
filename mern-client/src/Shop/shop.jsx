@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card } from 'flowbite-react';
 
 const Shop = () => {
@@ -17,11 +17,11 @@ const Shop = () => {
 
         {
         books.map(book => 
-          <Card key={book.id}>  {/* Added key prop */}
+          <Card key={book.id}>  
             <img src={book.imageUrl} alt='' className='h-96 w-full object-contain'/>
             <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
             <p className="font-bold text-gray-700 dark:text-gray-400 mt-2 text-center">
-              {/* You can add book description here if available */}
+              
               {book.bookTitle}
             </p>
              </h5>

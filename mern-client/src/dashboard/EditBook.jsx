@@ -1,208 +1,126 @@
-import React from "react";
 import { useLoaderData, useParams } from "react-router-dom";
-import { Button, Label, Textarea, TextInput } from "flowbite-react"; // Importing Label, Textarea, and TextInput components from flowbite-react
-import { useState } from "react"; // Importing useState hook from React
-
+import { Button, Label, Textarea, TextInput } from "flowbite-react";
+import { useState } from "react";
 
 const EditBook = () => {
   const { id } = useParams();
-  const {bookTitle,authorName,imageUrl,category,bookDescription,bookPdfUrl}=useLoaderData();
+  const { bookTitle, authorName, imageUrl, category, bookDescription, bookPdfUrl } = useLoaderData();
 
-
-  // Array of book categories
   const bookCategories = [
-    "Fiction",
-    "Classics",
-    "Non-Fiction",
-    "Mystery",
-    "Programming",
-    "Sports",
-    "Science Fiction",
-    "Fantasy",
-    "History",
-    "Horror",
-    "Bibliography",
-    "Autobiography",
-    "Self-help",
-    "Children",
-    "Music",
-    "Business",
-    "Travel",
-    "Religion",
-    "Arts and Design",
-    "Entertainment",
+    "Fiction", "Classics", "Non-Fiction", "Mystery", "Programming", "Science Fiction", 
+    "Fantasy", "History", "Horror", "Self-help", "Business", "Children"
   ];
 
-  // State to keep track of the selected book category
-  const [selectedBookCategory, setSelectedBookCategory] = useState(bookCategories[0]);
+  const [selectedBookCategory, setSelectedBookCategory] = useState(category);
 
-  // Handler function to update the selected book category
   const handleChangeSelectedValue = (event) => {
     setSelectedBookCategory(event.target.value);
   };
 
-  // Handling Book submissions
   const handleUpdate = (event) => {
-    event.preventDefault(); // Preventing default form submission behavior
-    // Perform book submission logic here...
-    const form= event.target;
+    event.preventDefault();
+    const form = event.target;
 
-    const bookTitle = form.bookTitle.value;
-    const authorName = form.authorName.value;
-    const imageUrl = form.imageUrl.value;
-    const category = form.categoryName.value;
-    const bookDescription = form.bookDescription.value;
-    const bookPdfUrl = form.bookPdfUrl.value;
-
-    const bookObj={
-      bookTitle,
-      authorName,
-      imageUrl,
-      category,
-      bookDescription,
-      bookPdfUrl
+    const updateBookObj = {
+      bookTitle: form.bookTitle.value,
+      authorName: form.authorName.value,
+      imageUrl: form.imageUrl.value,
+      category: form.categoryName.value, // This matches your <select name="categoryName">
+      bookDescription: form.bookDescription.value,
+      bookPdfUrl: form.bookPdfUrl.value,
     };
 
-    // Example submission logic
-    //console.log(bookObj);
-
-    // Sending Data to the database
-  //   fetch("http://localhost:3000/upload-book",{
-  //     method: "POST",
-  //     headers: {
-  //       'Content-Type': 'application/json'
-  //     },
-  //     body: JSON.stringify(bookObj)
-  //   }).then(res => res.json()).then(data =>{
-  //     alert("Book uploaded successfully");
-  //     form.reset();
-  //   })
-  // };
+    fetch(`http://localhost:3000/book/${id}`, {
+      method: "PATCH",
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(updateBookObj)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Update failed");
+      return res.json();
+    })
+    .then(data => {
+      alert("Book updated successfully!");
+    })
+    .catch(err => {
+      console.error("Update failed:", err);
+      alert("Failed to update book. Check the console.");
+    });
+  };
 
   return (
-    <div className="px-4 my-12"> {/* Container with padding and margin */}
-      <h2 className="mb-8 text-3xl font-bold">Update A Book Data</h2> {/* Page title */}
-      <form onSubmit={handleUpdate} className="flex lg:w-[1100px] flex-col flex-wrap gap-4"> {/* Form with flexible layout */}
+    <div className="px-4 my-12"> 
+      <h2 className="mb-8 text-3xl font-bold">Update Book Data</h2> 
+      <form onSubmit={handleUpdate} className="flex lg:w-[1180px] flex-col flex-wrap gap-4">
         
-        {/* First Row */}
         <div className="flex gap-8">
           {/* Book Title */}
           <div className="lg:w-1/2">
             <div className="mb-2 block">
-              <Label 
-              className="font-bold"
-              htmlFor="bookTitle" 
-              value="Book Title" /> {/* Label for book title input */}
+              <Label className="font-bold" htmlFor="bookTitle" value="Book Title" /> 
             </div>
-            <TextInput
-              id="bookTitle"
-              type="text"
-              name="bookTitle"
-              placeholder="Book Name"
-              required
-            /> {/* Text input for book title */}
+            <TextInput id="bookTitle" name="bookTitle" defaultValue={bookTitle} required /> 
           </div>
           
           {/* Author name */}
           <div className="lg:w-1/2">
             <div className="mb-2 block">
-              <Label 
-              className="font-bold"
-              htmlFor="authorName" 
-              value="Author Name" /> {/* Label for author name input */}
+              <Label className="font-bold" htmlFor="authorName" value="Author Name" /> 
             </div>
-            <TextInput
-              id="authorName"
-              type="text"
-              name="authorName"
-              placeholder="Author Name"
-              required
-              defaultValue={bookTitle}
-            /> {/* Text input for author name */}
+            <TextInput id="authorName" name="authorName" defaultValue={authorName} required /> 
           </div>
         </div>
 
-        {/* Second Row */}
         <div className="flex gap-8">
-          {/* Book Image Url */}
+          {/* Image URL */}
           <div className="lg:w-1/2">
             <div className="mb-2 block">
-              <Label
-              className="font-bold" 
-              htmlFor="imageUrl"
-               value="Book Image Url" /> {/* Label for book image URL input */}
+              <Label className="font-bold" htmlFor="imageUrl" value="Book Image Url" /> 
             </div>
-            <TextInput
-              id="imageUrl"
-              type="text"
-              name="imageUrl"
-              placeholder="Image URL"
-              required
-              defaultValue={imageUrl}
-            /> {/* Text input for book image URL */}
+            <TextInput id="imageUrl" name="imageUrl" defaultValue={imageUrl} required />
           </div>
           
           {/* Category */}
           <div className="lg:w-1/2">
             <div className="mb-2 block">
-              <Label 
-              className="font-bold"
-              htmlFor="InputState" 
-              value="Book Category" /> {/* Label for book category select */}
+              <Label className="font-bold" htmlFor="InputState" value="Book Category" />
             </div>
             <select
               id="InputState"
               name="categoryName"
-              className="w-full rounded"
+              className="w-full rounded border-gray-300"
               value={selectedBookCategory}
               onChange={handleChangeSelectedValue}
-            > {/* Select input for book category */}
+            > 
               {bookCategories.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option> // Mapping over bookCategories array to create select options
+                <option key={option} value={option}>{option}</option> 
               ))}
             </select>
           </div>
         </div>
 
-        {/* Book Description */}
+        {/* Description */}
         <div>
           <div className="mb-2 block">
-            <Label 
-            className="font-bold"
-            htmlFor="bookDescription" 
-            value="Book Description" /> {/* Label for book description */}
+            <Label className="font-bold" htmlFor="bookDescription" value="Book Description" /> 
           </div>
-          <Textarea
-            className="w-full"
-            id="bookDescription" 
-            name="bookDescription"
-            placeholder="Describe your Book" 
-            required rows={6} 
-          /> {/* Textarea for book description */}
+          <Textarea id="bookDescription" name="bookDescription" defaultValue={bookDescription} required rows={6} /> 
         </div>
         
-        {/* Book Pdf Link */}
+        {/* PDF Link */}
         <div>
           <div className="mb-2 block">
-            <Label
-            className="font-bold" 
-            htmlFor="bookPdfUrl"
-             value="Book PDF URL" /> {/* Label for book PDF URL input */}
+            <Label className="font-bold" htmlFor="bookPdfUrl" value="Book PDF URL" />
           </div>
-          <TextInput
-            id="bookPdfUrl"
-            type="text"
-            name="bookPdfUrl"
-            placeholder="Book PDF Url"
-            required
-          /> {/* Text input for book PDF URL */}
+          <TextInput id="bookPdfUrl" name="bookPdfUrl" defaultValue={bookPdfUrl} required /> 
         </div>
-        <Button type="submit" className="bg-teal-800">Upload Book</Button>
+
+        <Button type="submit" className="bg-blue-700 mt-5">Update Book</Button>
       </form>
     </div>
   );
 };
-};
+
 export default EditBook;

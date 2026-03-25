@@ -1,36 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaBarsStaggered, FaGrunt, FaXmark } from "react-icons/fa6"; // Importing icons from react-icons
+import { FaBarsStaggered, FaBookOpen, FaXmark } from "react-icons/fa6"; 
 
 const Navbar = () => {
-    const [isMenuOpen, setMenuOpen] = useState(false); // State to manage menu open/close
-    const [isSticky, setIsSticky] = useState(false); // State to manage sticky navbar
+    const [isMenuOpen, setMenuOpen] = useState(false); 
+    const [isSticky, setIsSticky] = useState(false); 
 
-    // Toggle Menu
-    const toggleMenu = () => {
-        setMenuOpen(!isMenuOpen);
-    }
+    const toggleMenu = () => setMenuOpen(!isMenuOpen);
 
     useEffect(() => {
-        // Effect for handling scroll events
         const handleScroll = () => {
-            if (window.scrollY > 100) {
-                setIsSticky(true); // Set navbar sticky when scrolled down
-            } else {
-                setIsSticky(false); // Remove sticky behavior when scrolled to top
-            }
+            setIsSticky(window.scrollY > 50);
         };
-
-        // Add event listener for scroll
         window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
-        // Cleanup function to remove event listener on component unmount
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
-    }, []); // Empty dependency array ensures effect runs only on mount and unmount
-
-    // Navigation items defined
     const navItems = [
         { link: "Home", path: "/" },
         { link: "About", path: "/about" },
@@ -40,56 +25,75 @@ const Navbar = () => {
     ];
 
     return (
-        <div>
-            {/* Header section */}
-            <header className='w-full bg-transparent fixed top-0 left-0 right-0 transition-all ease-in duration-300'>
-                {/* Navigation section */}
-                <nav className={`py-4 lg:px-24 ${isSticky ? "sticky top-0 left-0 right-0 bg-teal-300":"" }`}>
-                    {/* Container for logo and navigation links */}
-                    <div className='flex justify-between items-center text-base gap-8'>
-                        {/* Logo with link to home */}
-                        <Link to="/" className='text-2xl font-bold text-red-700 flex items-center gap-2 hover:text-black '>
-                            <FaGrunt className='inline-block' />
-                            Chapters Cove.
-                        </Link>
+        <header className='w-full fixed top-0 left-0 right-0 z-50 transition-all duration-300'>
+            <nav className={`py-4 lg:px-24 px-6 transition-all duration-300 ${
+                isSticky 
+                ? "bg-slate-900/90 backdrop-blur-md shadow-lg border-b border-white/10 py-3" 
+                : "bg-transparent py-5"
+            }`}>
+                <div className='flex justify-between items-center text-base'>
+                    
+                    {/* Logo Section */}
+                    <Link to="/" className={`text-2xl font-bold flex items-center gap-2 group transition-colors duration-300 ${
+                        isSticky ? "text-white" : "text-emerald-300"
+                    }`}>
+                        <FaBookOpen className='text-cyan-500 group-hover:rotate-12 transition-transform' />
+                        <span className='tracking-tight'>Chapters <span className='text-cyan-500'>Cove.</span></span>
+                    </Link>
 
-                        {/* Navigation links for large screens */}
-                        <ul className='md:flex space-x-12 hidden'>
-                            {
-                                navItems.map(({ link, path }) => (
-                                    <Link key={path} to={path} className='block text-base text-black uppercase cursor-pointer hover:text-red-900'>
-                                        {link}
-                                    </Link>
-                                ))
-                            }
-                        </ul>
+                    {/* Desktop Navigation */}
+                    <ul className='md:flex space-x-8 hidden'>
+                        {navItems.map(({ link, path }) => (
+                            <Link 
+                                key={path} 
+                                to={path} 
+                                className={`text-sm font-semibold uppercase tracking-wider transition-colors duration-300 hover:text-cyan-500 ${
+                                    isSticky ? "text-slate-300" : "text-slate-700"
+                                }`}
+                            >
+                                {link}
+                            </Link>
+                        ))}
+                    </ul>
 
-                        {/* Menu button for large screens */}
-                        <button className='space-x-12 hidden lg:flex items-center'><FaBarsStaggered className='w-5 hover:text-red-700'/></button>
-
-                        {/* Menu button for mobile screens */}
-                        <div className='md:hidden'>
-                            <button onClick={toggleMenu} className='text-black focus:outline-none'>
-                                {
-                                    isMenuOpen ? <FaXmark className='h-5 w-5 text-black'/> : <FaBarsStaggered className='h-5 w-5 text-black hover:text-red-700'/>
-                                }
-                            </button>
-                        </div>
-
-                        {/* Menu for mobile screens when menu is open */}
-                        <div className={`space-y-4 px-4 mt-12 py-7 bg-blue-900 ${isMenuOpen ? "block fixed top-0 right-0 left-0": "hidden"}`}>
-                            {
-                                navItems.map(({ link, path }) => (
-                                    <Link key={path} to={path} className='block text-base text-white uppercase cursor-pointer hover:text-red-600'>
-                                        {link}
-                                    </Link>
-                                ))
-                            }
-                        </div>
+                    <div className='hidden lg:flex items-center space-x-4'>
+                        <button className={`p-2 transition-colors duration-300 hover:text-cyan-500 ${
+                            isSticky ? "text-white" : "text-slate-900"
+                        }`}>
+                            <FaBarsStaggered className='w-5 h-5'/>
+                        </button>
                     </div>
-                </nav>
-            </header>
-        </div>
+
+                    {/* Mobile Menu Button*/}
+                    <div className='md:hidden'>
+                        <button onClick={toggleMenu} className={`focus:outline-none transition-colors duration-300 ${
+                            isSticky ? "text-white" : "text-slate-900"
+                        }`}>
+                            {isMenuOpen ? <FaXmark className='h-6 w-6'/> : <FaBarsStaggered className='h-6 w-6'/>}
+                        </button>
+                    </div>
+                </div>
+
+                {/* Mobile Navigation Overlay */}
+                <div className={`fixed inset-x-0 top-0 h-screen bg-slate-950 flex flex-col items-center justify-center space-y-8 transition-all duration-500 z-[-1] ${
+                    isMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
+                }`}>
+                    {navItems.map(({ link, path }) => (
+                        <Link 
+                            key={path} 
+                            to={path} 
+                            onClick={toggleMenu}
+                            className='text-2xl font-semibold text-white hover:text-cyan-400 transition-colors'
+                        >
+                            {link}
+                        </Link>
+                    ))}
+                    <button onClick={toggleMenu} className='absolute top-6 right-6 text-white'>
+                        <FaXmark className='h-8 w-8'/>
+                    </button>
+                </div>
+            </nav>
+        </header>
     );
 }
 
